@@ -3,7 +3,7 @@ function align_onsets(savedir, birdname, subf)
 sfs = uigetfile_n_dir(fullfile(savedir, birdname, subf));
 
 for d = 1:length(sfs)
-    sf = sfs(d);
+    sf = cell2mat(sfs(d));
     cd(fullfile(sf, 'cmpJamm', 'Ch1'))
     
     notmats = dir('*.mat');
@@ -39,7 +39,7 @@ for d = 1:length(sfs)
         for j = 1:length(onsets)
             idx = min(find(time_s > onsets(j)));
             
-            lim = 1500/dsamp;
+            lim = 2000/dsamp;
             if idx < lim
                 chunk = ds_sm(1:idx+lim);
                 lim = idx;
@@ -62,20 +62,20 @@ for d = 1:length(sfs)
             
             % find where slope changes
             smooth_chunk = smooth_chunk*1e8; % works better w ischange
-            [pts, s1, ~] = ischange(smooth_chunk, 'linear', threshold = 100);
+            [pts, s1, ~] = ischange(smooth_chunk, 'linear', threshold = 75);
             slopes = s1(pts);
             
             if isempty(slopes)
-                % ?
+                % ? sometimes this happens idk
                 continue
-            elseif all(0.5 > slopes)
+            elseif all(0.4 > slopes)
                 % dont change
                 continue
             else
                 % adjust onset
                 s2 = find(pts == 1);
-                sidx = min(find(slopes > 0.5));
-                m = (idx - 1500) + (s2(sidx));
+                sidx = min(find(slopes > 0.4));
+                m = (idx - 2000) + (s2(sidx));
                 onsets(j) = time_s(m);
             end
         end
