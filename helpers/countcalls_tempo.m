@@ -66,6 +66,11 @@ switch sv
             timestamps = readtable(fullfile(o.folder, o.name), 'ReadVariableNames',false);
             params = readtable(fullfile(p.folder, p.name), 'ReadVariableNames',false);
             
+            if width(params) < 10
+                params.Var10 = params.Var7;
+                params.Var11 = params.Var8;
+            end
+            
             if isfolder(fullfile(sessions(i).folder, sessions(i).name, 'cmpJamm'))
                 sd = fullfile(sessions(i).folder, sessions(i).name, 'cmpJamm', 'Ch1');
             else
@@ -91,7 +96,7 @@ switch sv
                 stimulus = fn{2};
                 sn = erase(stimulus, 'Stim');
                 
-                pinfo = params(contains(params.Var1, 'C:') & contains(params.Var1, sn), :);
+                pinfo = params(contains(params.Var1, sn) & contains(params.Var1, 'C:') | contains(params.Var1, sn) & contains(params.Var1, 'E:'), :);
                 
                 if height(pinfo) > 1
                     var1 = pinfo.Var1;
