@@ -26,8 +26,10 @@ for d = 1:length(sfs)
         [wav,fs,DOFILT,ext,addtlOut] = ReadDataFile(notmat_fname, 0);
         [sm,sp,t,f] = SmoothData(wav, fs, DOFILT,  'hanningfirff');
         
+        chunksz = 2000;
         dsamp = 1;
-        fs_s = dsamp/fs;
+        lim = chunksz/dsamp;
+%         fs_s = dsamp/fs;
         
         time_s = [1:length(sm(1:dsamp:end))] * dsamp/fs;
         ds_sm = sm(1:dsamp:end);
@@ -38,11 +40,10 @@ for d = 1:length(sfs)
         % look at the surrounding chunk
         for j = 1:length(onsets)
             idx = min(find(time_s > onsets(j)));
-            
-            lim = 2000/dsamp;
+
             if idx < lim
                 chunk = ds_sm(1:idx+lim);
-                lim = idx;
+                idx = lim;
             elseif idx+lim > length(ds_sm)
                 chunk = ds_sm(idx-lim:end);
             else
@@ -62,20 +63,20 @@ for d = 1:length(sfs)
             
             % find where slope changes
             smooth_chunk = smooth_chunk*1e8; % works better w ischange
-            [pts, s1, ~] = ischange(smooth_chunk, 'linear', threshold = 75);
+            [pts, s1, ~] = ischange(smooth_chunk, 'linear', threshold = 100);
             slopes = s1(pts);
             
             if isempty(slopes)
                 % ? sometimes this happens idk
                 continue
-            elseif all(0.4 > slopes)
+            elseif all(0.3 > slopes)
                 % dont change
                 continue
             else
                 % adjust onset
                 s2 = find(pts == 1);
-                sidx = min(find(slopes > 0.4));
-                m = (idx - 2000) + (s2(sidx));
+                sidx = min(find(slopes > 0.3));
+                m = (idx - chunksz) + (s2(sidx));
                 onsets(j) = time_s(m);
             end
         end
