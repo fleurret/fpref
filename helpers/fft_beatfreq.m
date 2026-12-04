@@ -1,4 +1,4 @@
-function [pks, amps, pbest, nGOF] = fft_beatfreq(onsets, offsets, res)
+function [pks, amps, GOF] = fft_beatfreq(onsets, offsets, res)
 
 % modified from FFT code provided in Burchardt and
 % Knornschild 2020
@@ -33,22 +33,24 @@ end
 pks = unique(round(abs(P1peakFreq), 5), 'stable');
 amps = unique(round(abs(P1peakP), 5), 'stable');
 
+
 % calculate goodness-of-fit values
 if length(pks) > 1
-    pbest = pks(2);
-    GOF = amps(2)/amps(1);
+    pks = pks(2:end);
+    amps = amps(2:end);
+    GOF = [];
     
-    % goodness of fit (GOF) value,
-    % we divide the amplitude of the second highest
-    % peak by the amplitude of the Nyquist Frequency which serves as an internal
-    % standard for what the maximum amplitude could actually be in the signal
-    % version 2, normalize peak 2 for number of samples
-    
-    nGOF = amps(2)/(L*amps(1));
-    
+    for n = 1:length(amps)
+        
+        % goodness of fit (GOF) value,
+        % we divide the amplitude of the second highest
+        % peak by the amplitude of the Nyquist Frequency which serves as an internal
+        % standard for what the maximum amplitude could actually be in the signal
+        % version 2, normalize peak 2 for number of samples
+        
+        GOF(n) = amps(n)/(L*amps(1));
+    end
 else
-    pbest = NaN;
     GOF = NaN;
-    nGOF = NaN;
 end
 

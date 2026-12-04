@@ -51,7 +51,7 @@ switch sv
         
         % table headers
         headers = {'Subject', 'Session', 'Stimulus', 'StimNum', 'GapChange', 'Block', 'BlockType',...
-            'IOIMean', 'IOICV', 'BeatFreq', 'BeatFreqGOF'};
+            'IOIMean', 'IOICV', 'BFPeaks', 'BeatFreqGOF'};
         
         % sessions
         for i = 1:length(sessions)
@@ -168,8 +168,7 @@ switch sv
                 
                 if length(onsets) > 1
                     ioi = diff(onsets);
-                    
-                   [~, ~, pbest, nGOF] = fft_beatfreq(onsets, offsets, 10);
+                    [pks, ~, GOF] = fft_beatfreq(onsets, offsets, 10);
 
                     blockdata(j,:).Subject = birdname;
                     blockdata(j,:).Session = session;
@@ -180,8 +179,8 @@ switch sv
                     blockdata(j,:).BlockType = 'Block';
                     blockdata(j,:).IOIMean = mean(ioi)/1000;
                     blockdata(j,:).IOICV = std(ioi)/mean(ioi);
-                    blockdata(j,:).BeatFreq = pbest;
-                    blockdata(j,:).BeatFreqGOF = nGOF;
+                    blockdata(j,:).BFPeaks = pks;
+                    blockdata(j,:).BFGOFs= GOF;
                 else
                     blockdata(j,:).Subject = birdname;
                     blockdata(j,:).Session = session;
@@ -192,8 +191,8 @@ switch sv
                     blockdata(j,:).BlockType = 'Block';
                     blockdata(j,:).IOIMean = NaN;
                     blockdata(j,:).IOICV = NaN;
-                    blockdata(j,:).BeatFreq = NaN;
-                    blockdata(j,:).BeatFreqGOF = NaN;
+                    blockdata(j,:).BFPeaks = NaN;
+                    blockdata(j,:).BFGOFs= NaN;
                 end
             end
         
