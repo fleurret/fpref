@@ -123,15 +123,7 @@ for i = 1:length(allfiles)
     % score = log2(cf) - log2(scf);
     
     % fft analysis
-    binary = zeros(1, offsets(end));
-    binary(round(onsets)) = 1;
-    signalfft = abs(fft(binary));
-    p0 = signalfft(1);
-    sfft = signalfft;
-    sfft(1) = 0; % remove dc offset
-    pbest = max(sfft);
-    pbest_hz = min(find(sfft == pbest));
-    nGOF = abs(pbest)/(length(binary)*abs(p0));
+   [pks, amps, pbest, nGOF] = fft_beatfreq(onsets, offsets, 10);
     
     output.birdname = birdname;
     output.vocalization = vocalization;
@@ -141,16 +133,17 @@ for i = 1:length(allfiles)
     output.global_cv = cv;
     output.ioi_ratios = r;
     output.ioi_ratios_alt = r2;
-    output.signalfft = signalfft;
-    output.beat_freq = pbest_hz/1000;
-    output.beat_freq_GOF = nGOF;
+    output.freqs = pks;
+    output.freq_ampl = amps;
+    output.best_freq = pbest;
+    output.best_freq_GOF = nGOF;
     % output.local_isochrony = score;
     
     
-    ffn = fullfile(savedir, append(birdname, '_normalized_stim_output.mat'));
-    fprintf('Saving...')
-    save(ffn, "output")
-    fprintf(' done\n')
+%     ffn = fullfile(savedir, append(birdname, '_normalized_stim_output.mat'));
+%     fprintf('Saving...')
+%     save(ffn, "output")
+%     fprintf(' done\n')
 end
 
 % % plot hist
@@ -161,7 +154,7 @@ end
 % cm = [69,129,92]./255;
 % [c, d] = ksdensity(output.ioi_ratios,'Bandwidth', 'plug-in');
 % [pk, l, ~, pr] = findpeaks(c, d, MinPeakProminence=1);
-% 
+%
 % set(ax, 'TickDir', 'out',...
 %     'XTickLabelRotation', 0,...
 %     'TickLength', [0.02,0.02],...
@@ -177,7 +170,7 @@ end
 %     'EdgeColor', 'none')
 % xline(l,...
 %     'LineStyle', '--')
-% 
+%
 % title(append(birdname, ' ', output.vocalization))
 % xlim([0 1])
 % xticks([0.3333, 0.5, 0.6666])

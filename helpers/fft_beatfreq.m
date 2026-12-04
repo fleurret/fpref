@@ -1,0 +1,54 @@
+function [pks, amps, pbest, nGOF] = fft_beatfreq(onsets, offsets, res)
+
+% modified from FFT code provided in Burchardt and
+% Knornschild 2020
+% offsets/onsets: in ms
+% res: time resolution in ms
+
+dsonsets = round(onsets/res);
+
+binary = zeros(1, round(offsets(end)/res));
+binary(dsonsets) = 1;
+
+X = binary(dsonsets(1):dsonsets(end)); % X is defined as the binary sequence between the first 1 and the last 1 in the sequence
+L = length(X);  % L is the actual length of X from first onset to last onset, with deleted zeros at beginning and end
+
+fftX = 1/L*fftshift(fft(X,L)); % N-point complex DFT
+df = (1000/res)/L; % frequency resolution
+sampleIndex = -L/2:L/2-1; % ordered index for FFT plot
+f = sampleIndex*df; % x-axis index converted to ordered frequencies
+
+[~,lc1] = findpeaks(abs(fftX),'SortStr','descend','NPeaks',10); % finds five highest peaks
+% highest peak in this is somewhere real close to 0 Hz -> Nyquist Frequency
+
+P1peakP = fftX(lc1); % Amplitude of five highest peaks
+P1peakFreq = f(lc1); % frequency of five highest peaks
+
+if P1peakFreq(1,1) ~=0 % account for shift in zero-bin component
+    P1peakFreq(1,:) = P1peakFreq - P1peakFreq(1,1); % gets shifted back to 0 here
+else
+    P1peakFreq(1,:) = P1peakFreq;
+end
+
+pks = unique(round(abs(P1peakFreq), 5), 'stable');
+amps = unique(round(abs(P1peakP), 5), 'stable');
+
+% calculate goodness-of-fit values
+if length(pks) > 1
+    pbest = pks(2);
+    GOF = amps(2)/amps(1);
+    
+    % goodness of fit (GOF) value,
+    % we divide the amplitude of the second highest
+    % peak by the amplitude of the Nyquist Frequency which serves as an internal
+    % standard for what the maximum amplitude could actually be in the signal
+    % version 2, normalize peak 2 for number of samples
+    
+    nGOF = amps(2)/(L*amps(1));
+    
+else
+    pbest = NaN;
+    GOF = NaN;
+    nGOF = NaN;
+end
+

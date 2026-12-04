@@ -169,57 +169,8 @@ switch sv
                 if length(onsets) > 1
                     ioi = diff(onsets);
                     
-                    % modified from FFT code provided in Burchardt and
-                    % Knornschild 2020
-                    res = 10; % time resolution in ms
-                    dsonsets = round(onsets/res);
-                    
-                    binary = zeros(1, round(offsets(end)/res));
-                    binary(dsonsets) = 1;
-                    
-                    X = binary(dsonsets(1):dsonsets(end)); % X is defined as the binary sequence between the first 1 and the last 1 in the sequence
-                    L = length(X);  % L is the actual length of X from first onset to last onset, with deleted zeros at beginning and end
-                    
-                    fftX = 1/L*fftshift(fft(X,L)); % N-point complex DFT
-                    df = (1000/res)/L; % frequency resolution
-                    sampleIndex = -L/2:L/2-1; % ordered index for FFT plot
-                    f = sampleIndex*df; % x-axis index converted to ordered frequencies
-                    
-                    [~,lc1] = findpeaks(abs(fftX),'SortStr','descend','NPeaks',10); % finds five highest peaks
-                    % highest peak in this is somewhere real close to 0 Hz -> Nyquist Frequency
-                    
-                    P1peakP = fftX(lc1); % Amplitude of five highest peaks
-                    P1peakFreq = f(lc1); % frequency of five highest peaks
-                    
-                    if P1peakFreq(1,1) ~=0 % account for shift in zero-bin component
-                        P1peakFreq(1,:) = P1peakFreq - P1peakFreq(1,1); % gets shifted back to 0 here
-                    else
-                        P1peakFreq(1,:) = P1peakFreq;
-                    end
-                    
-%                     ampl = abs(P1peakP(2));
-                    
-                    
-                    % calculate goodness-of-fit values
-                    if length(P1peakP) > 1
-                        pbest = abs(P1peakFreq(2));
-                        GOF = abs(P1peakP(2))/abs(P1peakP(1));
-                        
-                        % goodness of fit (GOF) value,
-                        % we divide the amplitude of the second highest
-                        % peak by the amplitude of the Nyquist Frequency which serves as an internal
-                        % standard for what the maximum amplitude could actually be in the signal
-                        % version 2, normalize peak 2 for number of samples
-                        
-                        nGOF = abs(P1peakP(2))/(L*abs(P1peakP(1)));
-                        
-                    else
-                        pbest = NaN;
-                        GOF = NaN;
-                        nGOF = NaN;
-                    end
-                    
-                    
+                   [~, ~, pbest, nGOF] = fft_beatfreq(onsets, offsets, 10);
+
                     blockdata(j,:).Subject = birdname;
                     blockdata(j,:).Session = session;
                     blockdata(j,:).Stimulus = type;
@@ -227,7 +178,7 @@ switch sv
                     blockdata(j,:).GapChange = V;
                     blockdata(j,:).Block = block;
                     blockdata(j,:).BlockType = 'Block';
-                    blockdata(j,:).IOIMean = mean(ioi);
+                    blockdata(j,:).IOIMean = mean(ioi)/1000;
                     blockdata(j,:).IOICV = std(ioi)/mean(ioi);
                     blockdata(j,:).BeatFreq = pbest;
                     blockdata(j,:).BeatFreqGOF = nGOF;
@@ -250,7 +201,7 @@ switch sv
         end
 end
 
-sf = fullfile(d, append(birdname, '_calls.csv'));
+sf = fullfile(d, append(birdname, '_tempo_phenotype.csv'));
 fprintf('Saving file ...')
 writetable(D, sf);
 fprintf(' done\n')
