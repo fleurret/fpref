@@ -1,46 +1,26 @@
-filedir = 'Y:\Brainard\Analysis\Female preference\Stimuli';
+filedir = 'Y:\public\mikey_public\female_preference\tempo_stimuli';
+fftdir = 'Y:\public\mikey_public\female_preference\phase2_tempo_stimuli';
 birdnames = getdirs(filedir);
 D = [];
 
+% phenotypebird tempo
 for z = 1:length(birdnames)
+    
     bf = fullfile(birdnames(z).folder, birdnames(z).name);
     d = getdirs(bf);
 
-    % find normal stim
+    % find normal stims
     nsdir = d(contains({d.name}, 'natural_tempo'));
+    nsdirpth = fullfile(nsdir.folder, nsdir.name);
+    nsfiles = dir(fullfile(nsdirpth, '*.not.mat'));
 
-    if isempty(nsdir)
-        bouts = dir(fullfile(d.folder, d.name));
-        bouts = bouts(~contains({bouts.name}, '.'));
-
-        nsfiles = struct('folder', [], 'name', []);
-
-        for i = 1:length(bouts)
-            tf = dir(fullfile(bouts(i).folder, bouts(i).name, '*.not.mat'));
-
-            if isempty(tf)
-                f = dir(fullfile(bouts(i).folder, bouts(i).name, '*.wav'));
-                tf = f(contains({f.name},'25_gap_decrease'));
-                WhispSegFile(fullfile(tf.folder, tf.name))
-                nsfiles(i).folder = tf.folder;
-                nsfiles(i).name =(append(tf.name, '.not.mat'));
-            else
-                nsfiles(i).folder = tf.folder;
-                nsfiles(i).name = tf.name;
-            end
+    if isempty(nsfiles)
+        nswavs = dir(fullfile(nsdirpth, '*.wav'));
+        for i = 1:length(nswavs)
+            WhispSegFile(fullfile(nswavs(i).folder, nswavs(i).name), 'male')
         end
-    else
-        nsdirpth = fullfile(nsdir.folder, nsdir.name);
+
         nsfiles = dir(fullfile(nsdirpth, '*.not.mat'));
-
-        if isempty(nsfiles)
-            nswavs = dir(fullfile(nsdirpth, '*.wav'));
-            for i = 1:length(nswavs)
-                WhispSegFile(fullfile(nswavs(i).folder, nswavs(i).name))
-            end
-
-            nsfiles = dir(fullfile(nsdirpth, '*.not.mat'));
-        end
     end
 
     headers = {'bout_id', 'change', 'syllables', 'length'};
@@ -118,34 +98,52 @@ for z = 1:length(birdnames)
     D = [D; findata];
 
     % plot
-    f = figure;
-    f.Position = [0, 0, 500, 300];
+    % f = figure;
+    % f.Position = [0, 0, 500, 300];
+    % 
+    % ax = gca;
+    % hold on
+    % 
+    % errorbar(findata.change, findata.tempo, findata.sem,...
+    %     'Marker', 'o',...
+    %     'MarkerSize', 8,...
+    %     'MarkerFaceColor', 'k',...
+    %     'Color', 'k',...
+    %     'LineWidth', 1.5,...
+    %     'CapSize', 0)
+    % xticks(findata.change)
+    % xlabel('gap change (%)',...
+    %     'FontWeight', 'bold')
+    % ylabel('tempo (syls/sec)',...
+    %     'FontWeight', 'bold')
+    % 
+    % set(ax, 'TickDir', 'out',...
+    %     'XTickLabelRotation', 0,...
+    %     'TickLength', [0.02,0.02],...
+    %     'LineWidth', 1.5);
+    % set(findobj(ax,'-property','FontName'),...
+    %     'FontSize', 9,...
+    %     'FontName','Arial')
+    % set(ax,'Layer', 'Top')
+    % title(b{1})
 
-    ax = gca;
-    hold on
 
-    errorbar(findata.change, findata.tempo, findata.sem,...
-        'Marker', 'o',...
-        'MarkerSize', 8,...
-        'MarkerFaceColor', 'k',...
-        'Color', 'k',...
-        'LineWidth', 1.5,...
-        'CapSize', 0)
-    xticks(findata.change)
-    xlabel('gap change (%)',...
-        'FontWeight', 'bold')
-    ylabel('tempo (syls/sec)',...
-        'FontWeight', 'bold')
 
-    set(ax, 'TickDir', 'out',...
-        'XTickLabelRotation', 0,...
-        'TickLength', [0.02,0.02],...
-        'LineWidth', 1.5);
-    set(findobj(ax,'-property','FontName'),...
-        'FontSize', 9,...
-        'FontName','Arial')
-    set(ax,'Layer', 'Top')
-    title(b{1})
+
+    % fft analysis
+    % segment songs
+    fullsongs = dir(fullfile(fftdir, birdnames(z).name, '*.mat'));
+    if isempty(fullsongs)
+        songwavs = dir(fullfile(fftdir, birdnames(z).name, '*.wav'));
+
+        for i = 1:length(songwavs)
+            WhispSegFile(fullfile(songwavs(i).folder, songwavs(i).name), 'male')
+        end
+
+        fullsongs = dir(fullfile(fftdir, birdnames(z).name, '*.mat'));
+    end
+
+    
 end
 
 sf = fullfile(filedir, 'tempo_stimuli_phenotype.csv');

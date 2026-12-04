@@ -41,8 +41,8 @@ for f = 1:length(d)
         audiowrite(Ch1Name,Ch1out,fs)
         audiowrite(Ch2Name,Ch2Dat,fs)
 
-        WhispSegFile(Ch1Name)
-        WhispSegFile(Ch2Name)
+        WhispSegFile(Ch1Name, 'female')
+        WhispSegFile(Ch2Name, 'female')
     end
     
     % copy over the OnsetLog also

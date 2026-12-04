@@ -1,4 +1,4 @@
-function response = WhispSegFile(audio_file_path)
+function response = WhispSegFile(audio_file_path, sex)
 
 audio_file_path=char(audio_file_path)
 %%Paramters
@@ -10,14 +10,20 @@ options.min_frequency=100;
 options.min_segment_length=0.005 ;%min segment length in seconds (default: 0.005)
 options.adobe_audition_compatible=0;
 options.spec_time_step=0.0010   ;
-%service_address="http://169.230.191.152:8051/segment";
-%service_address="http://127.0.0.1:8050/segment";
-service_address='http://169.230.191.127:8056/segment';
 min_int=5;
 min_dur=10;
 sm_win=20;
 threshold=1e-2;
 filename=audio_file_path;
+
+% ------------ ROSE CODE ------------- %
+switch sex
+    case 'male'
+        service_address='http://169.230.191.127:8058/segment';
+    case 'female'
+        service_address='http://169.230.191.127:8056/segment';
+end
+% ------------------------------------ %
 
 
   if (filename(end-3:end)=='.wav')
