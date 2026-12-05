@@ -123,7 +123,7 @@ for i = 1:length(allfiles)
     % score = log2(cf) - log2(scf);
     
     % fft analysis
-   [pks, amps, pbest, nGOF] = fft_beatfreq(onsets, offsets, 10);
+   [pks, amps, GOF] = fft_beatfreq(onsets, offsets, 10);
     
     output.birdname = birdname;
     output.vocalization = vocalization;
@@ -135,8 +135,8 @@ for i = 1:length(allfiles)
     output.ioi_ratios_alt = r2;
     output.freqs = pks;
     output.freq_ampl = amps;
-    output.best_freq = pbest;
-    output.best_freq_GOF = nGOF;
+    output.best_freq = pks(1);
+    output.best_freq_GOF = GOF(1);
     % output.local_isochrony = score;
     
     

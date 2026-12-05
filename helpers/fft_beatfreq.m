@@ -5,9 +5,9 @@ function [pks, amps, GOF] = fft_beatfreq(onsets, offsets, res)
 % offsets/onsets: in ms
 % res: time resolution in ms
 
-dsonsets = round(onsets/res);
+dsonsets = round(onsets/res) + 1; % in case any onsets are close to 0
 
-binary = zeros(1, round(offsets(end)/res));
+binary = zeros(1, round(offsets(end)/res) + 1);
 binary(dsonsets) = 1;
 
 X = binary(dsonsets(1):dsonsets(end)); % X is defined as the binary sequence between the first 1 and the last 1 in the sequence

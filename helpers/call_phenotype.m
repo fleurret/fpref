@@ -170,6 +170,13 @@ switch sv
                     ioi = diff(onsets);
                     [pks, ~, GOF] = fft_beatfreq(onsets, offsets, 10);
 
+                    % find base multiples
+                    p = round(pks);
+                    dfs = p - min(p);
+                    idx = dfs < 3;
+                    basebf = pks(idx);
+                    basegof = GOF(idx);
+
                     blockdata(j,:).Subject = birdname;
                     blockdata(j,:).Session = session;
                     blockdata(j,:).Stimulus = type;
@@ -179,8 +186,10 @@ switch sv
                     blockdata(j,:).BlockType = 'Block';
                     blockdata(j,:).IOIMean = mean(ioi)/1000;
                     blockdata(j,:).IOICV = std(ioi)/mean(ioi);
-                    blockdata(j,:).BFPeaks = pks;
-                    blockdata(j,:).BFGOFs= GOF;
+                    blockdata(j,:).BaseFreq = basebf(1);
+                    blockdata(j,:).BaseFreqGOF = basegof(1);
+                    blockdata(j,:).BestFreq = pks(1);
+                    blockdata(j,:).BestFreqGOF = GOF(1);
                 else
                     blockdata(j,:).Subject = birdname;
                     blockdata(j,:).Session = session;
@@ -191,8 +200,10 @@ switch sv
                     blockdata(j,:).BlockType = 'Block';
                     blockdata(j,:).IOIMean = NaN;
                     blockdata(j,:).IOICV = NaN;
-                    blockdata(j,:).BFPeaks = NaN;
-                    blockdata(j,:).BFGOFs= NaN;
+                    blockdata(j,:).BaseFreq = NaN;
+                    blockdata(j,:).BaseFreqGOF = NaN;
+                    blockdata(j,:).BestFreq = NaN;
+                    blockdata(j,:).BestFreqGOF = NaN;
                 end
             end
         

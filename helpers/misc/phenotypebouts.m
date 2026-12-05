@@ -6,6 +6,21 @@ D = [];
 % phenotypebird tempo
 for z = 1:length(birdnames)
     
+    % fft analysis
+    % segment songs
+    fullsongs = dir(fullfile(fftdir, birdnames(z).name, '*.mat'));
+    if isempty(fullsongs)
+        songwavs = dir(fullfile(fftdir, birdnames(z).name, '*.wav'));
+
+        for i = 1:length(songwavs)
+            WhispSegFile(fullfile(songwavs(i).folder, songwavs(i).name), 'male')
+        end
+
+        fullsongs = dir(fullfile(fftdir, birdnames(z).name, '*.mat'));
+    end
+
+
+    % phenotypebird tempo
     bf = fullfile(birdnames(z).folder, birdnames(z).name);
     d = getdirs(bf);
 
@@ -81,9 +96,9 @@ for z = 1:length(birdnames)
     % get final tempo
     variants = unique(alldata.change);
 
-    findata = table('size', [length(variants) 4],...
-        'variabletypes',["string", "double", "double", "double"],...
-        'variablenames', {'subject', 'change', 'tempo', 'sem'});
+    findata = table('size', [length(variants) 7],...
+        'variabletypes',["string", "double", "double", "double", "double", "double", "double"],...
+        'variablenames', {'subject', 'change', 'tempo', 'sem', 'basefreq', 'bestfreq', 'bestfreqGOF'});
 
     for i = 1:length(variants)
         v = alldata(alldata.change == variants(i),:);
@@ -93,6 +108,30 @@ for z = 1:length(birdnames)
         findata(i,:).change = variants(i);
         findata(i,:).tempo = mean(v.syllables./v.length);
         findata(i,:).sem = std(v.syllables./v.length)/sqrt(height(v));
+
+        % find corresponding song and calculate best freq
+        if variants(i) < 0
+            pat = append(num2str(abs(variants(i))), '_gap_decrease');
+        elseif variants(i) > 0
+            pat = append(num2str(abs(variants(i))), '_gap_increase');
+        elseif variants(i) == 0
+            pat = append(birdnames(z).name, '.wav.not.mat');
+        end
+
+        varsong = fullsongs(contains({fullsongs.name}, pat));
+        load(fullfile(varsong.folder, varsong.name))
+        [pks, amps, GOF] = fft_beatfreq(onsets, offsets, 10);
+
+        % find base multiples
+        p = round(pks);
+        dfs = p - min(p);
+        idx = dfs < 3;
+        basebf = pks(idx);
+        % basegof = GOF(idx);
+
+        findata(i,:).basefreq = basebf(1);
+        findata(i,:).bestfreq = pks(1);
+        findata(i,:).bestfreqGOF = GOF(1);
     end
 
     D = [D; findata];
@@ -126,24 +165,6 @@ for z = 1:length(birdnames)
     %     'FontName','Arial')
     % set(ax,'Layer', 'Top')
     % title(b{1})
-
-
-
-
-    % fft analysis
-    % segment songs
-    fullsongs = dir(fullfile(fftdir, birdnames(z).name, '*.mat'));
-    if isempty(fullsongs)
-        songwavs = dir(fullfile(fftdir, birdnames(z).name, '*.wav'));
-
-        for i = 1:length(songwavs)
-            WhispSegFile(fullfile(songwavs(i).folder, songwavs(i).name), 'male')
-        end
-
-        fullsongs = dir(fullfile(fftdir, birdnames(z).name, '*.mat'));
-    end
-
-    
 end
 
 sf = fullfile(filedir, 'tempo_stimuli_phenotype.csv');
