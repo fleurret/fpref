@@ -30,14 +30,14 @@ else
     P1peakFreq(1,:) = P1peakFreq;
 end
 
-pks = unique(round(abs(P1peakFreq), 5), 'stable');
-amps = unique(round(abs(P1peakP), 5), 'stable');
-
+pks = round(abs(P1peakFreq), 5);
+amps = round(abs(P1peakP), 5);
+a0 = amps(1);
 
 % calculate goodness-of-fit values
 if length(pks) > 1
-    pks = pks(2:end);
-    amps = amps(2:end);
+    pks = pks(2:2:end);
+    amps = amps(2:2:end);
     GOF = [];
     
     for n = 1:length(amps)
@@ -48,7 +48,7 @@ if length(pks) > 1
         % standard for what the maximum amplitude could actually be in the signal
         % version 2, normalize peak 2 for number of samples
         
-        GOF(n) = amps(n)/(L*amps(1));
+        GOF(n) = amps(n)/(L*a0);
     end
 else
     GOF = NaN;

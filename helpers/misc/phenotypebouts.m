@@ -96,9 +96,10 @@ for z = 1:length(birdnames)
     % get final tempo
     variants = unique(alldata.change);
 
-    findata = table('size', [length(variants) 7],...
-        'variabletypes',["string", "double", "double", "double", "double", "double", "double"],...
-        'variablenames', {'subject', 'change', 'tempo', 'sem', 'basefreq', 'bestfreq', 'bestfreqGOF'});
+    findata = table('size', [length(variants) 8],...
+        'variabletypes',["string", "double", "double", "double", "double", "double", "double", "double"],...
+        'variablenames', {'subject', 'change', 'tempo', 'sem',...
+        'basefreq', 'basefreqGOF', 'bestfreq', 'bestfreqGOF'});
 
     for i = 1:length(variants)
         v = alldata(alldata.change == variants(i),:);
@@ -127,9 +128,10 @@ for z = 1:length(birdnames)
         dfs = p - min(p);
         idx = dfs < 3;
         basebf = pks(idx);
-        % basegof = GOF(idx);
+        basegof = GOF(idx);
 
         findata(i,:).basefreq = basebf(1);
+        findata(i,:).basefreqGOF = basegof(1);
         findata(i,:).bestfreq = pks(1);
         findata(i,:).bestfreqGOF = GOF(1);
     end
