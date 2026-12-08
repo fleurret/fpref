@@ -34,6 +34,7 @@ for i = 1:length(subjs)
                         
                         ioi = [];
                         peaks = [];
+                        nGOF = [];
                         
                         for f = 1:length(allfiles)
                             load(string(allfiles(f).folder) +'/'+ string(allfiles(f).name))
@@ -103,13 +104,16 @@ for i = 1:length(subjs)
                                             % a long syllable's own duration can never push an interval across a
                                             % between-bout boundary, and no cross-bout gap is ever included.
                                             durs = [durs reshape(diff(onsets(goodtrain)),1,[])];
-                                            
+                                            ioi = [ioi durs];
+
                                             % fft analysis
-                                            startbout = startbout - startbout(1);
-                                            stopbout = stopbout - startbout(1);
-                                            [pks, amps, GOF] = fft_beatfreq(startbout, stopbout, 10);
+                                            ons = onsets(goodtrain(1:end));
+                                            offs = offsets(goodtrain(1:end));
+
+                                            [pks, amps, GOF] = fft_beatfreq(ons, offs, 10);
                                             
                                             peaks = [peaks pks];
+                                            nGOF = [nGOF GOF];
                                             % find base multiples
                                             %                                             p = round(pks);
                                             %                                             dfs = p - min(p);
@@ -121,29 +125,38 @@ for i = 1:length(subjs)
                                     end
                             end
                             
-                            ioi = [ioi durs];
+                            
                         end
                     end
-                    
+
                     % cv
                     cv = std(ioi)/mean(ioi);
-                    
+
                     % ioi ratios
                     r = [];
-                    
+
                     for x = 1:length(ioi)-1
                         r(x) = ioi(x)/(ioi(x) + ioi(x+1));
                     end
-                    
+
                     % ioi ratios alt. (van der Aa et al., 2025)
                     r2 = [];
-                    
+
                     for x = 2:length(ioi)-1
                         r2(x) = ioi(x)/(ioi(x) + ioi(x-1));
                     end
-                    
+
                     % best beat freq
-                    hist(peaks)
+                    if ~isempty(peaks)
+                        [c,d] = ksdensity(peaks, 'Bandwidth', 'plug-in');
+                        bestfreq = d(find(c == max(c)));
+                        [q1, q2] = iqr(nGOF);
+                    else
+                        bestfreq = NaN;
+                        q1 = NaN;
+                        q2 = NaN;
+                    end
+
                     
                     % % isochrony (annie)
                     % c = sum(r > 0.47 & r < 0.53);
@@ -174,6 +187,8 @@ for i = 1:length(subjs)
                     output(t).ioi_ratios = r;
                     output(t).ioi_ratios_alt = r2;
                     % output(t).local_isochrony = score;
+                    output(t).best_freq = bestfreq;
+                    output(t).best_freq_nGOF_iqr = [q1 q2];
                 end
                 
                 ffn = fullfile(cd, 'rhythm_output.mat');
@@ -182,50 +197,51 @@ for i = 1:length(subjs)
                 fprintf(' done\n')
             end
             
-            for t = 1:length(output)
-                
-                if isempty(output(t).ioi_ratios)
-                    continue
-                else
-                    
-                    % plot hist
-                    F = figure;
-                    F.Position = [0, 0, 500, 300];
-                    ax = gca;
-                    hold on
-                    cm = [69,129,92]./255;
-                    [c, d] = ksdensity(output(t).ioi_ratios,'Bandwidth', 'plug-in');
-                    [pk, l, ~, pr] = findpeaks(c, d, MinPeakProminence=1);
-                    
-                    set(ax, 'TickDir', 'out',...
-                        'XTickLabelRotation', 0,...
-                        'TickLength', [0.02,0.02],...
-                        'LineWidth', 1.5);
-                    set(findobj(ax,'-property','FontName'),...
-                        'FontSize', 9,...
-                        'FontName','Arial')
-                    plot(d, (c./max(c))*max(histcounts(output(t).ioi_ratios, 50)),...
-                        'LineWidth', 1.5,...
-                        'Color','k');
-                    histogram(output(t).ioi_ratios, 50,...
-                        'FaceColor', cm,...
-                        'EdgeColor', 'none')
-                    xline(l,...
-                        'LineStyle', '--')
-                    
-                    title(append(birdname, ' ', output(t).vocalization))
-                    xlim([0 1])
-                    xticks([0.3333, 0.5, 0.6666])
-                    xticklabels({'1:2', '1:1', '2:1'})
-                    xlabel(ax, 'Rhythm ratio',...
-                        'FontWeight', 'bold')
-                    ylabel(ax,'Density',...
-                        'FontWeight', 'bold')
-                    set(ax,'Layer', 'Top')
-                end
-            end
+            output
+        %     for t = 1:length(output)
+        % 
+        %         if isempty(output(t).ioi_ratios)
+        %             continue
+        %         else
+        % 
+        %             % plot hist
+        %             F = figure;
+        %             F.Position = [0, 0, 500, 300];
+        %             ax = gca;
+        %             hold on
+        %             cm = [69,129,92]./255;
+        %             [c, d] = ksdensity(output(t).ioi_ratios,'Bandwidth', 'plug-in');
+        %             [pk, l, ~, pr] = findpeaks(c, d, MinPeakProminence=1);
+        % 
+        %             set(ax, 'TickDir', 'out',...
+        %                 'XTickLabelRotation', 0,...
+        %                 'TickLength', [0.02,0.02],...
+        %                 'LineWidth', 1.5);
+        %             set(findobj(ax,'-property','FontName'),...
+        %                 'FontSize', 9,...
+        %                 'FontName','Arial')
+        %             plot(d, (c./max(c))*max(histcounts(output(t).ioi_ratios, 50)),...
+        %                 'LineWidth', 1.5,...
+        %                 'Color','k');
+        %             histogram(output(t).ioi_ratios, 50,...
+        %                 'FaceColor', cm,...
+        %                 'EdgeColor', 'none')
+        %             xline(l,...
+        %                 'LineStyle', '--')
+        % 
+        %             title(append(birdname, ' ', output(t).vocalization))
+        %             xlim([0 1])
+        %             xticks([0.3333, 0.5, 0.6666])
+        %             xticklabels({'1:2', '1:1', '2:1'})
+        %             xlabel(ax, 'Rhythm ratio',...
+        %                 'FontWeight', 'bold')
+        %             ylabel(ax,'Density',...
+        %                 'FontWeight', 'bold')
+        %             set(ax,'Layer', 'Top')
+        %         end
+        %     end
         else
             fprintf('no whisperseg files found in %s \n', filedir)
-        end
+         end
     end
 end

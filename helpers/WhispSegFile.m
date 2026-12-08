@@ -1,15 +1,17 @@
 function response = WhispSegFile(audio_file_path, sex)
 
 audio_file_path=char(audio_file_path)
+
 %%Paramters
 options.sr = 44100;
-options.num_trials = 5;
+options.num_trials = 3;
 options.eps = 0.02;
 options.channel_id = 0;
 options.min_frequency=100;
 options.min_segment_length=0.005 ;%min segment length in seconds (default: 0.005)
 options.adobe_audition_compatible=0;
-options.spec_time_step=0.0010   ;
+options.spec_time_step=0.0010;
+
 min_int=5;
 min_dur=10;
 sm_win=20;

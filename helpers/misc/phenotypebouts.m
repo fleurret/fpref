@@ -121,7 +121,7 @@ for z = 1:length(birdnames)
 
         varsong = fullsongs(contains({fullsongs.name}, pat));
         load(fullfile(varsong.folder, varsong.name))
-        [pks, amps, GOF] = fft_beatfreq(onsets, offsets, 10);
+        [pks, amps, GOF] = fft_beatfreq(onsets, offsets, 5);
 
         % find base multiples
         p = round(pks);
