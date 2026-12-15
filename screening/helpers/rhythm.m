@@ -38,6 +38,8 @@ for i = 1:length(subjs)
                         
                         for f = 1:length(allfiles)
                             load(string(allfiles(f).folder) +'/'+ string(allfiles(f).name))
+                            onsets = sort(onsets);
+                            offsets = sort(offsets);
                             
                             switch vocalization
                                 case 'calls'
@@ -110,7 +112,7 @@ for i = 1:length(subjs)
                                             ons = onsets(goodtrain(1:end));
                                             offs = offsets(goodtrain(1:end));
 
-                                            [pks, amps, GOF] = fft_beatfreq(ons, offs, 10);
+                                            [pks, amps, GOF] = fft_beatfreq(ons, offs, 5);
                                             
                                             peaks = [peaks pks];
                                             nGOF = [nGOF GOF];
@@ -148,10 +150,18 @@ for i = 1:length(subjs)
 
                     % best beat freq
                     if ~isempty(peaks)
-                        [c,d] = ksdensity(peaks, 'Bandwidth', 'plug-in');
-                        bestfreq = d(find(c == max(c)));
+                        if length(peaks) > 1000
+                            [cx, dx, bw] = ksdensity(peaks, 'Bandwidth', 'plug-in');
+                        else
+                            h = lscv(peaks);
+                            [cx, dx] = ksdensity(peaks, 'Bandwidth', h);
+                        end
+                        [~, ms] = findpeaks(cx, dx, 'SortStr', 'descend');
+                        basefreq = min(ms);
+                        bestfreq = ms(1);
                         [q1, q2] = iqr(nGOF);
                     else
+                        basefreq = NaN;
                         bestfreq = NaN;
                         q1 = NaN;
                         q2 = NaN;
@@ -187,8 +197,9 @@ for i = 1:length(subjs)
                     output(t).ioi_ratios = r;
                     output(t).ioi_ratios_alt = r2;
                     % output(t).local_isochrony = score;
+                    output(t).base_freq = basefreq;
                     output(t).best_freq = bestfreq;
-                    output(t).best_freq_nGOF_iqr = [q1 q2];
+                    output(t).freq_nGOF_iqr = [q1 q2];
                 end
                 
                 ffn = fullfile(cd, 'rhythm_output.mat');
@@ -198,6 +209,10 @@ for i = 1:length(subjs)
             end
             
             output
+
+            D(i).Subject = birdname;
+            D(i).DadBaseFreq = output.base_freq;
+            D(i).DadBestFreq = output.best_freq;
         %     for t = 1:length(output)
         % 
         %         if isempty(output(t).ioi_ratios)
@@ -245,3 +260,5 @@ for i = 1:length(subjs)
          end
     end
 end
+
+D = struct2table(D);

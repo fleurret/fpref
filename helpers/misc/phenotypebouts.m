@@ -1,13 +1,34 @@
 filedir = 'Y:\public\mikey_public\female_preference\tempo_stimuli';
 birdnames = getdirs(filedir);
 D = [];
+gapchange = {-75, -50, -25, 0, 25, 50, 75};
 
 % phenotypebird tempo
-for z = 1:length(birdnames)
+for z = 2:length(birdnames)
 
     % phenotypebird tempo
     bf = fullfile(birdnames(z).folder, birdnames(z).name);
     d = getdirs(bf);
+    nsd = d(strcmp({d.name}, 'natural_tempo'));
+
+    nsdir = fullfile(nsd.folder, nsd.name);
+    nsfiles = dir(fullfile(nsdir, '*.not.mat'));
+
+    if isempty(nsfiles)
+        wavs = dir(fullfile(nsdir, '*.wav'));
+        for i = 1:length(wavs)
+            WhispSegFile(fullfile(wavs(i).folder, wavs(i).name), 'male')
+        end
+
+        nsfiles = dir(fullfile(nsdir, '*.not.mat'));
+    end
+
+    allsyls = [];
+
+    for i = 1:length(nsfiles)
+        data = load(fullfile(nsfiles(i).folder, nsfiles(i).name));
+        allsyls = [allsyls length(data.onsets)];
+    end
 
     headers = {'Subject', 'GapChange', 'TempoMean', 'TempoSEM', 'BaseFreq', 'BestFreq', 'nGOF_IQR'};
     tempdata = table('size', [length(d) 7],...
@@ -17,15 +38,6 @@ for z = 1:length(birdnames)
     for j = 1:length(d)
         sdir = fullfile(d(j).folder, d(j).name);
         sfiles = dir(fullfile(sdir, '*.not.mat'));
-
-        if isempty(sfiles)
-            wavs = dir(fullfile(sdir, '*.wav'));
-            for i = 1:length(wavs)
-                WhispSegFile(fullfile(wavs(i).folder, wavs(i).name), 'male')
-            end
-
-            sfiles = dir(fullfile(sdir, '*.not.mat'));
-        end
 
         parts = split(d(j).name, '_');
         if contains(d(j).name, 'increase')
@@ -41,25 +53,32 @@ for z = 1:length(birdnames)
         nGOF = [];
 
         for i = 1:length(sfiles)
-
-            % phenotypebird tempo
-            b = split(sfiles(i).name, '_');
             data = load(fullfile(sfiles(i).folder, sfiles(i).name));
-            t = (data.offsets(end) - data.onsets(1))/1000;
-            tempo = length(data.onsets)/t;
-            bouttempos = [bouttempos tempo];
+            onsets = sort(data.onsets);
+            offsets = sort(data.offsets);
+
+            t = (offsets(end) - onsets(1))/1000;
+            bouttempos(i) = allsyls(i)/t;
 
             % fft best freq
-            [pks, amps, GOF] = fft_beatfreq(data.onsets, data.offsets, 10);
+            if c ~= 0
+                [ons, offs] = calcgapchange(onsets, offsets, c);
+            else
+                ons = onsets;
+                offs = offsets;
+            end
+
+            [pks, amps, GOF] = fft_beatfreq(ons, offs, 5);
             peaks = [peaks, pks];
             nGOF = [nGOF, GOF];
         end
 
         if ~isempty(peaks)
-            [cx, dx] = ksdensity(peaks, 'Bandwidth', 1);
-            [~, ms] = findpeaks(cx, dx, 'MinPeakProminence', 0.02, 'SortStr', 'descend');
+            h = lscv(peaks);
+            [cx, dx] = ksdensity(peaks, 'Bandwidth', h);
+            [~, ms] = findpeaks(cx, dx, 'SortStr', 'descend', 'MinPeakHeight', max(cx)/4);
             basefreq = min(ms);
-            bestfreq = dx(find(cx == max(cx)));
+            bestfreq = ms(1);
             [q1, q2] = iqr(nGOF);
         else
             bestfreq = NaN;
@@ -74,19 +93,18 @@ for z = 1:length(birdnames)
         tempdata(j,:).BaseFreq = basefreq;
         tempdata(j,:).BestFreq = bestfreq;
         % tempdata(j,:).nGOF_IQR = mat2cell([q1 q2], 1, 3);
-
-        tempdata = sortrows(tempdata, 'GapChange');
     end
 
+    tempdata = sortrows(tempdata, 'GapChange');
     D = [D; tempdata];
 
     % % plot
     % f = figure;
     % f.Position = [0, 0, 500, 300];
-    % 
+    %
     % ax = gca;
     % hold on
-    % 
+    %
     % errorbar(tempdata.GapChange, tempdata.TempoMean, tempdata.TempoSEM,...
     %     'Marker', 'o',...
     %     'MarkerSize', 8,...
@@ -99,7 +117,7 @@ for z = 1:length(birdnames)
     %     'FontWeight', 'bold')
     % ylabel('tempo (syls/sec)',...
     %     'FontWeight', 'bold')
-    % 
+    %
     % set(ax, 'TickDir', 'out',...
     %     'XTickLabelRotation', 0,...
     %     'TickLength', [0.02,0.02],...

@@ -1,7 +1,8 @@
 function phenotype_by_day(filedir, savedir, birdname, age)
 
-f = uigetdir(filedir);
-cd(f)
+f = filedir;
+% f = uigetdir(filedir);
+% cd(f)
 
 % WhispSegScreenDir(f, birdname, 'female')
 % 
