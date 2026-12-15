@@ -126,6 +126,63 @@ fprintf(' done\n')
 
 clear f
 
-function d = calcd(a, b)
-d = (2*(mean(a)-mean(b)))/(sqrt((std(a)^2) + (std(b)^2)));
+% plot average
+f = figure;
+f.Position = [0, 0, 400, 250];
+ax = gca;
+hold on
 
+set(ax, 'TickDir', 'out',...
+    'XTickLabelRotation', 0,...
+    'TickLength', [0.02,0.02],...
+    'LineWidth', 1.5);
+set(findobj(ax,'-property','FontName'),...
+    'FontSize', 9,...
+    'FontName','Arial')
+
+X = 1:length(stims);
+Y = nan(1, length(stims));
+
+for i = 1:length(stims)
+    stimulusdata =  D(strcmp(D.Stimulus, stims(i)),:);
+    otherdata = D(~strcmp(D.Stimulus, stims(i)),:);
+    
+    a = stimulusdata.NumCalls;
+    b = otherdata.NumCalls;
+    
+    if isnan(calcd(a, b))
+        Y(i) = 0;
+    else
+        Y(i) = calcd(a, b);
+    end
+    
+    color = cm(1, :);
+    scatter(X(i), Y(i),...
+        'Marker', 'o',...
+        'MarkerFaceColor', color,...
+        'MarkerEdgeColor', color,...
+        'SizeData', 75)
+end
+
+p = plot(X, Y,...
+    'Marker', 'none',...
+    'Color', color,...
+    'LineWidth', 1.5);
+uistack(p, 'bottom')
+
+xticks(1:length(stims))
+xticklabels(stims)
+xlim([0.5 length(stims)+0.5])
+ylim([ax.YLim(1)-0.5 ax.YLim(2)+0.5])
+ylabel(ax,'d''',...
+    'FontWeight', 'bold')
+set(ax, 'Layer', 'Top')
+
+sgtitle(birdname)
+
+% save
+fn = fullfile(d, append(birdname, '_dprime.pdf'));
+fprintf('Saving %s ...', fn)
+exportgraphics(f, fn,...
+    'ContentType', 'vector')
+fprintf(' done\n')

@@ -57,11 +57,62 @@ for i = 1:length(subjects)
 end
 
 f = figure;
-f.Position = [0, 0, 600, 600];
+f.Position = [0, 0, 600, 300];
 ax = gca;
-tiledlayout(2, 2,...
+tiledlayout(1, 2,...
     'Padding', 'compact',...
     'TileSpacing', 'compact');
+
+% ax(1) = nexttile;
+% hold on
+% 
+% for i = 1:length(subjects)
+%     bird = d(i,:);
+%     match = find(strcmp(subjects(i), cmlist));
+%     scatter(ax(1), bird.JuvKDE, si(i),...
+%         'Marker', 'o',...
+%         'MarkerFaceColor', cm(match,:),...
+%         'MarkerEdgeColor', 'none',...
+%         'MarkerFaceAlpha', 1,...
+%         'SizeData', 80)
+% end
+% 
+% legend(ax(1), subjects,...
+%     'AutoUpdate', 'off');
+% legend('boxoff')
+% 
+% xf = d.JuvKDE;
+% yf = si;
+% 
+% if any(isnan(yf))
+%     r = ~isnan(yf);
+%     xf = xf(r);
+%     yf = yf(r);
+% end
+% 
+% coefficients1 = polyfit(xf, yf, 1);
+% xFit1 = linspace(min(xf), max(xf), 1000);
+% yFit1 = polyval(coefficients1, xFit1);
+% 
+% line(ax(1),xFit1,yFit1, ...
+%     'Color', 'k', ...
+%     'LineWidth',3);
+% [R,P] = corrcoef(xf,yf,'rows','complete');
+% 
+% if length(R) > 1
+%     r = R(2);
+%     p = P(2);
+%     
+%     str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
+%     T = text(max(xlim), min(ylim), str);
+%     set(findobj(T),...
+%         'FontSize', 9,...
+%         'FontName', 'Arial',...
+%         'HorizontalAlignment', 'right');
+% end
+% 
+% xlabel(ax(1), 'Juvenile KDE (calls/sec)')
+% ylabel(ax(1), 'Max SI')
 
 ax(1) = nexttile;
 hold on
@@ -69,58 +120,7 @@ hold on
 for i = 1:length(subjects)
     bird = d(i,:);
     match = find(strcmp(subjects(i), cmlist));
-    scatter(ax(1), bird.JuvKDE, si(i),...
-        'Marker', 'o',...
-        'MarkerFaceColor', cm(match,:),...
-        'MarkerEdgeColor', 'none',...
-        'MarkerFaceAlpha', 1,...
-        'SizeData', 80)
-end
-
-legend(ax(1), subjects,...
-    'AutoUpdate', 'off');
-legend('boxoff')
-
-xf = d.JuvKDE;
-yf = si;
-
-if any(isnan(yf))
-    r = ~isnan(yf);
-    xf = xf(r);
-    yf = yf(r);
-end
-
-coefficients1 = polyfit(xf, yf, 1);
-xFit1 = linspace(min(xf), max(xf), 1000);
-yFit1 = polyval(coefficients1, xFit1);
-
-line(ax(1),xFit1,yFit1, ...
-    'Color', 'k', ...
-    'LineWidth',3);
-[R,P] = corrcoef(xf,yf,'rows','complete');
-
-if length(R) > 1
-    r = R(2);
-    p = P(2);
-    
-    str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
-    T = text(max(xlim), min(ylim), str);
-    set(findobj(T),...
-        'FontSize', 9,...
-        'FontName', 'Arial',...
-        'HorizontalAlignment', 'right');
-end
-
-xlabel(ax(1), 'Juvenile KDE (calls/sec)')
-ylabel(ax(1), 'Max SI')
-
-ax(2) = nexttile;
-hold on
-
-for i = 1:length(subjects)
-    bird = d(i,:);
-    match = find(strcmp(subjects(i), cmlist));
-    scatter(ax(2), bird.AdultKDE1, si(i),...
+    scatter(ax(1), bird.AdultKDE1, si(i),...
         'Marker', 'o',...
         'MarkerFaceColor', cm(match,:),...
         'MarkerEdgeColor', 'none',...
@@ -130,6 +130,97 @@ end
 
 xf = d.AdultKDE1;
 yf = si;
+
+if any(isnan(yf))
+    r = ~isnan(yf);
+    xf = xf(r);
+    yf = yf(r);
+end
+
+coefficients2 = polyfit(xf, yf, 1);
+xFit2 = linspace(min(xf), max(xf), 1000);
+yFit2 = polyval(coefficients2, xFit2);
+
+line(ax(1),xFit2,yFit2, ...
+    'Color', 'k', ...
+    'LineWidth',3);
+[r, p] = corr(xf, yf',...
+    'Type', 'Pearson');
+str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
+T = text(max(xlim), min(ylim), str);
+set(findobj(T),...
+    'FontSize', 9,...
+    'FontName', 'Arial',...
+    'HorizontalAlignment', 'right');
+
+xlabel(ax(1), 'Adult KDE (calls/sec)')
+ylabel(ax(1), 'Max SI')
+
+% linkaxes(ax(1:2), 'xy')
+
+% ax(3) = nexttile;
+% hold on
+% 
+% for i = 1:length(subjects)
+%     bird = d(i,:);
+%     match = find(strcmp(subjects(i), cmlist));
+%     scatter(ax(3), bird.JuvKDE, dprime(i),...
+%         'Marker', 'o',...
+%         'MarkerFaceColor', cm(match,:),...
+%         'MarkerEdgeColor', 'none',...
+%         'MarkerFaceAlpha', 1,...
+%         'SizeData', 80)
+% end
+% 
+% xf = d.JuvKDE;
+% yf = dprime;
+% 
+% if any(isnan(yf))
+%     r = ~isnan(yf);
+%     xf = xf(r);
+%     yf = yf(r);
+% end
+% 
+% coefficients1 = polyfit(xf, yf, 1);
+% xFit1 = linspace(min(xf), max(xf), 1000);
+% yFit1 = polyval(coefficients1, xFit1);
+% 
+% line(ax(3),xFit1,yFit1, ...
+%     'Color', 'k', ...
+%     'LineWidth',3);
+% [R,P] = corrcoef(xf,yf,'rows','complete');
+% 
+% if length(R) > 1
+%     r = R(2);
+%     p = P(2);
+%     
+%     str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
+%     T = text(max(xlim), min(ylim), str);
+%     set(findobj(T),...
+%         'FontSize', 9,...
+%         'FontName', 'Arial',...
+%         'HorizontalAlignment', 'right');
+% end
+% 
+% xlabel(ax(3), 'Juvenile KDE (calls/sec)')
+% ylabel(ax(3), 'Max dprime')
+
+ax(2) = nexttile;
+hold on
+
+for i = 1:length(subjects)
+    bird = d(i,:);
+    match = find(strcmp(subjects(i), cmlist));
+    scatter(ax(2), bird.AdultKDE1, dprime(i),...
+        'Marker', 'o',...
+        'MarkerFaceColor', cm(match,:),...
+        'MarkerEdgeColor', 'none',...
+        'MarkerFaceAlpha', 1,...
+        'SizeData', 80)
+end
+
+xf = d.AdultKDE1;
+yf = dprime;
 
 if any(isnan(yf))
     r = ~isnan(yf);
@@ -144,123 +235,22 @@ yFit2 = polyval(coefficients2, xFit2);
 line(ax(2),xFit2,yFit2, ...
     'Color', 'k', ...
     'LineWidth',3);
-[R,P] = corrcoef(xf,yf,'rows','complete');
-
-if length(R) > 1
-    r = R(2);
-    p = P(2);
-    
-    str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
-    T = text(max(xlim), min(ylim), str);
-    set(findobj(T),...
-        'FontSize', 9,...
-        'FontName', 'Arial',...
-        'HorizontalAlignment', 'right');
-end
+[r, p] = corr(xf, yf',...
+    'Type', 'Pearson');
+str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
+T = text(max(xlim), min(ylim), str);
+set(findobj(T),...
+    'FontSize', 9,...
+    'FontName', 'Arial',...
+    'HorizontalAlignment', 'right');
 
 xlabel(ax(2), 'Adult KDE (calls/sec)')
-ylabel(ax(2), 'Max SI')
+ylabel(ax(2), 'Max dprime')
 
-linkaxes(ax(1:2), 'xy')
-
-ax(3) = nexttile;
-hold on
-
-for i = 1:length(subjects)
-    bird = d(i,:);
-    match = find(strcmp(subjects(i), cmlist));
-    scatter(ax(3), bird.JuvKDE, dprime(i),...
-        'Marker', 'o',...
-        'MarkerFaceColor', cm(match,:),...
-        'MarkerEdgeColor', 'none',...
-        'MarkerFaceAlpha', 1,...
-        'SizeData', 80)
-end
-
-xf = d.JuvKDE;
-yf = dprime;
-
-if any(isnan(yf))
-    r = ~isnan(yf);
-    xf = xf(r);
-    yf = yf(r);
-end
-
-coefficients1 = polyfit(xf, yf, 1);
-xFit1 = linspace(min(xf), max(xf), 1000);
-yFit1 = polyval(coefficients1, xFit1);
-
-line(ax(3),xFit1,yFit1, ...
-    'Color', 'k', ...
-    'LineWidth',3);
-[R,P] = corrcoef(xf,yf,'rows','complete');
-
-if length(R) > 1
-    r = R(2);
-    p = P(2);
-    
-    str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
-    T = text(max(xlim), min(ylim), str);
-    set(findobj(T),...
-        'FontSize', 9,...
-        'FontName', 'Arial',...
-        'HorizontalAlignment', 'right');
-end
-
-xlabel(ax(3), 'Juvenile KDE (calls/sec)')
-ylabel(ax(3), 'Max dprime')
-
-ax(4) = nexttile;
-hold on
-
-for i = 1:length(subjects)
-    bird = d(i,:);
-    match = find(strcmp(subjects(i), cmlist));
-    scatter(ax(4), bird.AdultKDE1, dprime(i),...
-        'Marker', 'o',...
-        'MarkerFaceColor', cm(match,:),...
-        'MarkerEdgeColor', 'none',...
-        'MarkerFaceAlpha', 1,...
-        'SizeData', 80)
-end
-
-xf = d.AdultKDE1;
-yf = dprime;
-
-if any(isnan(yf))
-    r = ~isnan(yf);
-    xf = xf(r);
-    yf = yf(r);
-end
-
-coefficients2 = polyfit(xf, yf, 1);
-xFit2 = linspace(min(xf), max(xf), 1000);
-yFit2 = polyval(coefficients2, xFit2);
-
-line(ax(4),xFit2,yFit2, ...
-    'Color', 'k', ...
-    'LineWidth',3);
-[R,P] = corrcoef(xf,yf,'rows','complete');
-
-if length(R) > 1
-    r = R(2);
-    p = P(2);
-    
-    str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
-    T = text(max(xlim), min(ylim), str);
-    set(findobj(T),...
-        'FontSize', 9,...
-        'FontName', 'Arial',...
-        'HorizontalAlignment', 'right');
-end
-
-xlabel(ax(4), 'Adult KDE (calls/sec)')
-ylabel(ax(4), 'Max dprime')
-
-linkaxes(ax(3:4), 'xy')
+% linkaxes(ax(1:2), 'xy')
 
 % axes etc
-for i = 1:4
+for i = 1:2
     set(ax(i), 'box', 'off',...
         'TickDir', 'out',...
         'XTickLabelRotation', 0,...
@@ -335,11 +325,62 @@ end
 
 
 f = figure;
-f.Position = [0, 0, 600, 600];
+f.Position = [0, 0, 600, 300];
 ax = gca;
-tiledlayout(2, 2,...
+tiledlayout(1, 2,...
     'Padding', 'compact',...
     'TileSpacing', 'compact');
+
+% ax(1) = nexttile;
+% hold on
+% 
+% for i = 1:length(subjects)
+%     bird = d(i,:);
+%     match = find(strcmp(subjects(i), cmlist));
+%     scatter(ax(1), bird.JuvKDE, si(i),...
+%         'Marker', 'o',...
+%         'MarkerFaceColor', cm(match,:),...
+%         'MarkerEdgeColor', 'none',...
+%         'MarkerFaceAlpha', 1,...
+%         'SizeData', 80)
+% end
+
+% legend(ax(1), subjects,...
+%     'AutoUpdate', 'off');
+% legend('boxoff')
+
+% xf = d.JuvKDE;
+% yf = si;
+% 
+% if any(isnan(yf))
+%     r = ~isnan(yf);
+%     xf = xf(r);
+%     yf = yf(r);
+% end
+% 
+% coefficients1 = polyfit(xf, yf, 1);
+% xFit1 = linspace(min(xf), max(xf), 1000);
+% yFit1 = polyval(coefficients1, xFit1);
+% 
+% line(ax(1),xFit1,yFit1, ...
+%     'Color', 'k', ...
+%     'LineWidth',3);
+% [R,P] = corrcoef(xf,yf,'rows','complete');
+% 
+% if length(R) > 1
+%     r = R(2);
+%     p = P(2);
+%     
+%     str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
+%     T = text(max(xlim), min(ylim), str);
+%     set(findobj(T),...
+%         'FontSize', 9,...
+%         'FontName', 'Arial',...
+%         'HorizontalAlignment', 'right');
+% end
+% 
+% xlabel(ax(1), 'Juvenile KDE (calls/sec)')
+% ylabel(ax(1), 'Max SI')
 
 ax(1) = nexttile;
 hold on
@@ -347,58 +388,7 @@ hold on
 for i = 1:length(subjects)
     bird = d(i,:);
     match = find(strcmp(subjects(i), cmlist));
-    scatter(ax(1), bird.JuvKDE, si(i),...
-        'Marker', 'o',...
-        'MarkerFaceColor', cm(match,:),...
-        'MarkerEdgeColor', 'none',...
-        'MarkerFaceAlpha', 1,...
-        'SizeData', 80)
-end
-
-legend(ax(1), subjects,...
-    'AutoUpdate', 'off');
-legend('boxoff')
-
-xf = d.JuvKDE;
-yf = si;
-
-if any(isnan(yf))
-    r = ~isnan(yf);
-    xf = xf(r);
-    yf = yf(r);
-end
-
-coefficients1 = polyfit(xf, yf, 1);
-xFit1 = linspace(min(xf), max(xf), 1000);
-yFit1 = polyval(coefficients1, xFit1);
-
-line(ax(1),xFit1,yFit1, ...
-    'Color', 'k', ...
-    'LineWidth',3);
-[R,P] = corrcoef(xf,yf,'rows','complete');
-
-if length(R) > 1
-    r = R(2);
-    p = P(2);
-    
-    str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
-    T = text(max(xlim), min(ylim), str);
-    set(findobj(T),...
-        'FontSize', 9,...
-        'FontName', 'Arial',...
-        'HorizontalAlignment', 'right');
-end
-
-xlabel(ax(1), 'Juvenile KDE (calls/sec)')
-ylabel(ax(1), 'Max SI')
-
-ax(2) = nexttile;
-hold on
-
-for i = 1:length(subjects)
-    bird = d(i,:);
-    match = find(strcmp(subjects(i), cmlist));
-    scatter(ax(2), bird.AdultKDE2, si(i),...
+    scatter(ax(1), bird.AdultKDE2, si(i),...
         'Marker', 'o',...
         'MarkerFaceColor', cm(match,:),...
         'MarkerEdgeColor', 'none',...
@@ -408,6 +398,97 @@ end
 
 xf = d.AdultKDE2;
 yf = si;
+
+if any(isnan(yf))
+    r = ~isnan(yf);
+    xf = xf(r);
+    yf = yf(r);
+end
+
+coefficients2 = polyfit(xf, yf, 1);
+xFit2 = linspace(min(xf), max(xf), 1000);
+yFit2 = polyval(coefficients2, xFit2);
+
+line(ax(1),xFit2,yFit2, ...
+    'Color', 'k', ...
+    'LineWidth',3);
+[r, p] = corr(xf, yf',...
+    'Type', 'Pearson');
+str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
+T = text(max(xlim), min(ylim), str);
+set(findobj(T),...
+    'FontSize', 9,...
+    'FontName', 'Arial',...
+    'HorizontalAlignment', 'right');
+
+xlabel(ax(1), 'Adult KDE (calls/sec)')
+ylabel(ax(1), 'Max SI')
+
+% linkaxes(ax(1:2), 'xy')
+
+% ax(3) = nexttile;
+% hold on
+% 
+% for i = 1:length(subjects)
+%     bird = d(i,:);
+%     match = find(strcmp(subjects(i), cmlist));
+%     scatter(ax(3), bird.JuvKDE, dprime(i),...
+%         'Marker', 'o',...
+%         'MarkerFaceColor', cm(match,:),...
+%         'MarkerEdgeColor', 'none',...
+%         'MarkerFaceAlpha', 1,...
+%         'SizeData', 80)
+% end
+% 
+% xf = d.JuvKDE;
+% yf = dprime;
+% 
+% if any(isnan(yf))
+%     r = ~isnan(yf);
+%     xf = xf(r);
+%     yf = yf(r);
+% end
+% 
+% coefficients1 = polyfit(xf, yf, 1);
+% xFit1 = linspace(min(xf), max(xf), 1000);
+% yFit1 = polyval(coefficients1, xFit1);
+% 
+% line(ax(3),xFit1,yFit1, ...
+%     'Color', 'k', ...
+%     'LineWidth',3);
+% [R,P] = corrcoef(xf,yf,'rows','complete');
+% 
+% if length(R) > 1
+%     r = R(2);
+%     p = P(2);
+%     
+%     str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
+%     T = text(max(xlim), min(ylim), str);
+%     set(findobj(T),...
+%         'FontSize', 9,...
+%         'FontName', 'Arial',...
+%         'HorizontalAlignment', 'right');
+% end
+% 
+% xlabel(ax(3), 'Juvenile KDE (calls/sec)')
+% ylabel(ax(3), 'Maximum dprime')
+
+ax(2) = nexttile;
+hold on
+
+for i = 1:length(subjects)
+    bird = d(i,:);
+    match = find(strcmp(subjects(i), cmlist));
+    scatter(ax(2), bird.AdultKDE2, dprime(i),...
+        'Marker', 'o',...
+        'MarkerFaceColor', cm(match,:),...
+        'MarkerEdgeColor', 'none',...
+        'MarkerFaceAlpha', 1,...
+        'SizeData', 80)
+end
+
+xf = d.AdultKDE2;
+yf = dprime;
 
 if any(isnan(yf))
     r = ~isnan(yf);
@@ -422,123 +503,21 @@ yFit2 = polyval(coefficients2, xFit2);
 line(ax(2),xFit2,yFit2, ...
     'Color', 'k', ...
     'LineWidth',3);
-[R,P] = corrcoef(xf,yf,'rows','complete');
-
-if length(R) > 1
-    r = R(2);
-    p = P(2);
-    
-    str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
-    T = text(max(xlim), min(ylim), str);
-    set(findobj(T),...
-        'FontSize', 9,...
-        'FontName', 'Arial',...
-        'HorizontalAlignment', 'right');
-end
-
+[r, p] = corr(xf, yf',...
+    'Type', 'Pearson');
+str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
+T = text(max(xlim), min(ylim), str);
+set(findobj(T),...
+    'FontSize', 9,...
+    'FontName', 'Arial',...
+    'HorizontalAlignment', 'right');
 xlabel(ax(2), 'Adult KDE (calls/sec)')
-ylabel(ax(2), 'Max SI')
+ylabel(ax(2), 'Maximum dprime')
 
-linkaxes(ax(1:2), 'xy')
-
-ax(3) = nexttile;
-hold on
-
-for i = 1:length(subjects)
-    bird = d(i,:);
-    match = find(strcmp(subjects(i), cmlist));
-    scatter(ax(3), bird.JuvKDE, dprime(i),...
-        'Marker', 'o',...
-        'MarkerFaceColor', cm(match,:),...
-        'MarkerEdgeColor', 'none',...
-        'MarkerFaceAlpha', 1,...
-        'SizeData', 80)
-end
-
-xf = d.JuvKDE;
-yf = dprime;
-
-if any(isnan(yf))
-    r = ~isnan(yf);
-    xf = xf(r);
-    yf = yf(r);
-end
-
-coefficients1 = polyfit(xf, yf, 1);
-xFit1 = linspace(min(xf), max(xf), 1000);
-yFit1 = polyval(coefficients1, xFit1);
-
-line(ax(3),xFit1,yFit1, ...
-    'Color', 'k', ...
-    'LineWidth',3);
-[R,P] = corrcoef(xf,yf,'rows','complete');
-
-if length(R) > 1
-    r = R(2);
-    p = P(2);
-    
-    str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
-    T = text(max(xlim), min(ylim), str);
-    set(findobj(T),...
-        'FontSize', 9,...
-        'FontName', 'Arial',...
-        'HorizontalAlignment', 'right');
-end
-
-xlabel(ax(3), 'Juvenile KDE (calls/sec)')
-ylabel(ax(3), 'Maximum dprime')
-
-ax(4) = nexttile;
-hold on
-
-for i = 1:length(subjects)
-    bird = d(i,:);
-    match = find(strcmp(subjects(i), cmlist));
-    scatter(ax(4), bird.AdultKDE2, dprime(i),...
-        'Marker', 'o',...
-        'MarkerFaceColor', cm(match,:),...
-        'MarkerEdgeColor', 'none',...
-        'MarkerFaceAlpha', 1,...
-        'SizeData', 80)
-end
-
-xf = d.AdultKDE2;
-yf = dprime;
-
-if any(isnan(yf))
-    r = ~isnan(yf);
-    xf = xf(r);
-    yf = yf(r);
-end
-
-coefficients2 = polyfit(xf, yf, 1);
-xFit2 = linspace(min(xf), max(xf), 1000);
-yFit2 = polyval(coefficients2, xFit2);
-
-line(ax(4),xFit2,yFit2, ...
-    'Color', 'k', ...
-    'LineWidth',3);
-[R,P] = corrcoef(xf,yf,'rows','complete');
-
-if length(R) > 1
-    r = R(2);
-    p = P(2);
-    
-    str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
-    T = text(max(xlim), min(ylim), str);
-    set(findobj(T),...
-        'FontSize', 9,...
-        'FontName', 'Arial',...
-        'HorizontalAlignment', 'right');
-end
-
-xlabel(ax(4), 'Adult KDE (calls/sec)')
-ylabel(ax(4), 'Maximum dprime')
-
-linkaxes(ax(3:4), 'xy')
+% linkaxes(ax(1:2), 'xy')
 
 % axes etc
-for i = 1:4
+for i = 1:2
     set(ax(i), 'box', 'off',...
         'TickDir', 'out',...
         'XTickLabelRotation', 0,...
@@ -557,6 +536,3 @@ fprintf('Saving %s ...', fn)
 exportgraphics(f, fn,...
     'ContentType', 'vector')
 fprintf(' done\n')
-
-function d = calcd(a, b)
-d = (2*(mean(a)-mean(b)))/(sqrt((std(a)^2) + (std(b)^2)));

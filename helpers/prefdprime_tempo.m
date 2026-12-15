@@ -207,6 +207,9 @@ set(ax, 'Layer', 'Top')
 
 sgtitle(birdname)
 
-
-function d = calcd(a, b)
-d = (2*(mean(a)-mean(b)))/(sqrt((std(a)^2) + (std(b)^2)));
+% save
+fn = fullfile(d, append(birdname, '_dprime.pdf'));
+fprintf('Saving %s ...', fn)
+exportgraphics(f, fn,...
+    'ContentType', 'vector')
+fprintf(' done\n')

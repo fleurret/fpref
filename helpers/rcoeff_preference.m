@@ -1,14 +1,15 @@
-function rcoeff_preference(savedir)
+function rcoeff_preference(savedir, rerunflag)
 
 [f, ff] = uigetfile('*.csv',...
     'Select a file', savedir);
 R = readtable(fullfile(ff, f));
+R = sortrows(R, 'Subject');
 
-if ismember('avgSI', R.Properties.VariableNames)
+if ismember('dprime', R.Properties.VariableNames) && rerunflag == 0
     error('already added :)')
 end
 
-% match 
+% match
 P = readtable(fullfile(savedir, 'female_phenotypes.csv'));
 
 id = erase(f, '_rcoeff.csv');
@@ -16,18 +17,21 @@ id = erase(f, '_rcoeff.csv');
 target = unique(R.Subject);
 s = split(target, '_');
 target = s(:,1);
+
+P = sortrows(P, 'Subject');
+P = P(ismember(P.Subject, target),:);
         
-switch id
-    case 'females'
-        P = sortrows(P, 'Subject');
-        P = P(ismember(P.Subject, target),:);
-    case 'moms'
-        P = sortrows(P, 'Mom');
-        P = P(ismember(P.Mom, target),:);
-    case 'dads'
-        P = sortrows(P, 'Dad');
-        P = P(ismember(P.Dad, target),:);
-end
+% switch id
+%     case 'females'
+%         P = sortrows(P, 'Subject');
+%         P = P(ismember(P.Subject, target),:);
+%     case 'moms'
+%         P = sortrows(P, 'Mom');
+%         P = P(ismember(P.Mom, target),:);
+%     case 'dads'
+%         P = sortrows(P, 'Dad');
+%         P = P(ismember(P.Dad, target),:);
+% end
 
 subjects = P.Subject;
 
@@ -48,57 +52,36 @@ for i = 1:length(subjects)
         r = R(contains(R.Subject, target(i)),:);
         D = prefdata(strcmp(prefdata.BlockType, 'Block'),:);
         
-        sessions = sort(unique(D.Session));
         stims = sort(unique(D.Stimulus));
         SI = [];
         Dprime = [];
         
-        for j = 1:length(sessions)
-            sessiondata = D(D.Session == sessions(j),:);
-
-            % selectivity index
-            Ms = mean(sessiondata.NumCalls);
-            sems = std(sessiondata.NumCalls)/sqrt(height(sessiondata));
+        for j = 1:length(stims)
+            stimulusdata = D(contains(D.Stimulus, stims(j)),:);
+            otherstims = D(~contains(D.Stimulus, stims(j)),:);
             
-            Y1 = nan(1, length(stims));
-            Y2 = nan(1, length(stims));
-            
-            for k = 1:length(stims)
-                stimulusdata = sessiondata(contains(sessiondata.Stimulus, stims(k)),:);
-                otherstims = sessiondata(~contains(sessiondata.Stimulus, stims(k)),:);
+            if ~isempty(stimulusdata)
                 
-                if ~isempty(stimulusdata)
-                    
-                    % selectivity index
-                    if isnan(stimulusdata.NumCalls/Ms)
-                        Y1(k) = 1;
-                    else
-                        Y1(k) = stimulusdata.NumCalls/Ms;
-                    end
-                    
-                    % dprime
-                    a = stimulusdata.NumCalls;
-                    b = otherstims.NumCalls;
-                    
-                    if isnan(calcd(a, b))
-                        Y2(k) = 0;
-                    else
-                        Y2(k) = calcd(a, b);
-                    end
+                % dprime
+                a = stimulusdata.NumCalls;
+                b = otherstims.NumCalls;
+                
+                if isnan(calcd(a, b))
+                    Dprime(j) = 0;
+                else
+                    Dprime(j) = calcd(a, b);
                 end
             end
-            
-            SI = [SI; Y1];
-            Dprime = [Dprime; Y2];
         end
     end
     
-    si = mean(SI);
-    dprime = mean(Dprime);
+    r = removevars(r, {'avgSI', 'avgdprime'});
     
-    r.Subject = repelem(subjects(i), height(r))';
-    r.avgSI = si(1:6)';
-    r.avgdprime = dprime(1:6)';
+    if ~ismember('Subject', r.Properties.VariableNames)
+        r.Subject = repelem(subjects(i), height(r))';
+    end
+%     r.avgSI = si(1:6)';
+    r.dprime = Dprime(1:6)';
     
     newData = [newData; r];
 end
@@ -107,6 +90,3 @@ end
 fprintf('Saving %s ...', f)
 writetable(newData, fullfile(savedir, f))
 fprintf(' done\n')
-
-function d = calcd(a, b)
-d = (2*(mean(a)-mean(b)))/(sqrt((std(a)^2) + (std(b)^2)));

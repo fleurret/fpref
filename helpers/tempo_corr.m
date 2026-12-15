@@ -56,20 +56,16 @@ for j = 1:4
     
     line(ax(j),xFit,yFit, ...
         'Color', 'k', ...
-        'LineWidth',3);
-    [R,P] = corrcoef(xf,yf,'rows','complete');
+        'LineWidth',3)
     
-    if length(R) > 1
-        r = R(2);
-        p = P(2);
-        
-        str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
-        T = text(max(xlim), min(ylim), str);
-        set(findobj(T),...
-            'FontSize', 9,...
-            'FontName', 'Arial',...
-            'HorizontalAlignment', 'right');
-    end
+    [r, p] = corr(xf, yf,...
+        'Type', 'Pearson');
+    str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
+    T = text(max(xlim), min(ylim), str);
+    set(findobj(T),...
+        'FontSize', 9,...
+        'FontName', 'Arial',...
+        'HorizontalAlignment', 'right');
     
     xlabel(ax(j), xval)
     title('Most preferred stimulus')
@@ -113,32 +109,24 @@ for j = 5:8
     line(ax(j),xFit,yFit, ...
         'Color', 'k', ...
         'LineWidth',3);
-    [R,P] = corrcoef(xf,yf,'rows','complete');
-    
-    if length(R) > 1
-        r = R(2);
-        p = P(2);
-        
-        str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
-        T = text(max(xlim), min(ylim), str);
-        set(findobj(T),...
-            'FontSize', 9,...
-            'FontName', 'Arial',...
-            'HorizontalAlignment', 'right');
-    end
+    [r, p] = corr(xf, yf,...
+        'Type', 'Pearson');
+    str = sprintf('R = %1.3f, p = %1.3f \n', r, p);
+    T = text(max(xlim), min(ylim), str);
+    set(findobj(T),...
+        'FontSize', 9,...
+        'FontName', 'Arial',...
+        'HorizontalAlignment', 'right');
     
     xlabel(ax(j), xval)
     title('Least preferred stimulus')
 end
 
-xlim(ax([3 7]), [6 10])
-ylim(ax, ([3 15]))
-
 linkaxes(ax([3 7]), 'xy')
 
 % axes etc
 for i = 1:8
-    ylabel(ax(i), 'Preferred stim tempo (syls/sec)')
+    ylabel(ax(i), 'Preferred stim Tempo (syls/sec)')
     
     set(ax(i), 'box', 'off',...
         'TickDir', 'out',...
@@ -151,7 +139,7 @@ for i = 1:8
 end
 
 % save
-fn = fullfile(savedir, 'group_tempo_corr.pdf');
+fn = fullfile(savedir, 'group_Tempo_corr.pdf');
 fprintf('Saving %s ...', fn)
 exportgraphics(f, fn,...
     'ContentType', 'vector')
