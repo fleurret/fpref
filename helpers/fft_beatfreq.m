@@ -22,7 +22,7 @@ df = (1000/res)/L; % frequency resolution
 sampleIndex = -L/2:L/2-1; % ordered index for FFT plot
 f = sampleIndex*df; % x-axis index converted to ordered frequencies
 
-t = prctile(abs(fftX), 95); % only significant peaks
+[~, ~, t, ~] = isoutlier(abs(fftX), 'median'); % only significant peaks
 
 [~,lc1] = findpeaks(abs(fftX),'SortStr','descend', 'MinPeakHeight', t); % finds highest peaks
 % highest peak in this is somewhere real close to 0 Hz -> Nyquist Frequency

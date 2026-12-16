@@ -4,7 +4,7 @@ D = [];
 gapchange = {-75, -50, -25, 0, 25, 50, 75};
 
 % phenotypebird tempo
-for z = 2:length(birdnames)
+for z = 4:length(birdnames)
 
     % phenotypebird tempo
     bf = fullfile(birdnames(z).folder, birdnames(z).name);
@@ -69,17 +69,45 @@ for z = 2:length(birdnames)
             end
 
             [pks, amps, GOF] = fft_beatfreq(ons, offs, 5);
+
             peaks = [peaks, pks];
             nGOF = [nGOF, GOF];
         end
+        % 
+        % idx = isoutlier(nGOF);
+        % peaks = peaks(~idx);
+        % nGOF = nGOF(~idx);
 
         if ~isempty(peaks)
             h = lscv(peaks);
+            if h > 1.75
+                h = 1.75;
+            end
             [cx, dx] = ksdensity(peaks, 'Bandwidth', h);
-            [~, ms] = findpeaks(cx, dx, 'SortStr', 'descend', 'MinPeakHeight', max(cx)/4);
+            [~, ms] = findpeaks(cx, dx, 'SortStr', 'descend');
             basefreq = min(ms);
             bestfreq = ms(1);
             [q1, q2] = iqr(nGOF);
+
+            % plot
+            f = figure;
+            f.Position = [0, 0, 400, 300];
+
+            ax = gca;
+            plot(dx, cx,...
+                'Color', '#b10ae8',...
+                'LineWidth', 2)
+            set(ax, 'TickDir', 'out',...
+                'XTickLabelRotation', 0,...
+                'TickLength', [0.02,0.02],...
+                'LineWidth', 1.5,...
+                'Box', 'off');
+            set(findobj(ax,'-property','FontName'),...
+                'FontSize', 9,...
+                'FontName','Arial')
+            xlabel('Frequency (Hz)')
+            ylabel('Probability density')
+            title(append(birdnames(z).name, ' ', num2str(c), '% gap change'))
         else
             bestfreq = NaN;
             q1 = NaN;
