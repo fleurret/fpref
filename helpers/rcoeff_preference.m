@@ -18,20 +18,20 @@ target = unique(R.Subject);
 s = split(target, '_');
 target = s(:,1);
 
-P = sortrows(P, 'Subject');
-P = P(ismember(P.Subject, target),:);
+% P = sortrows(P, 'Subject');
+% P = P(ismember(P.Subject, target),:);
         
-% switch id
-%     case 'females'
-%         P = sortrows(P, 'Subject');
-%         P = P(ismember(P.Subject, target),:);
-%     case 'moms'
-%         P = sortrows(P, 'Mom');
-%         P = P(ismember(P.Mom, target),:);
-%     case 'dads'
-%         P = sortrows(P, 'Dad');
-%         P = P(ismember(P.Dad, target),:);
-% end
+switch id
+    case 'females'
+        P = sortrows(P, 'Subject');
+        P = P(ismember(P.Subject, target),:);
+    case 'moms'
+        P = sortrows(P, 'Mom');
+        P = P(ismember(P.Mom, target),:);
+    case 'dads'
+        P = sortrows(P, 'Dad');
+        P = P(ismember(P.Dad, target),:);
+end
 
 subjects = P.Subject;
 
@@ -75,12 +75,9 @@ for i = 1:length(subjects)
         end
     end
     
-    r = removevars(r, {'avgSI', 'avgdprime'});
+%     r = removevars(r, {'avgSI', 'avgdprime'});
     
-    if ~ismember('Subject', r.Properties.VariableNames)
-        r.Subject = repelem(subjects(i), height(r))';
-    end
-%     r.avgSI = si(1:6)';
+    r.Subject = repelem(subjects(i), height(r))';
     r.dprime = Dprime(1:6)';
     
     newData = [newData; r];
