@@ -13,7 +13,7 @@ D = readtable(fullfile(savedir, 'female_phenotypes.csv'));
 D = D(ii,:);
 subjects = [D.Subject];
 
-vars = {'JuvKDE', 'AdultKDE2', 'DadSongTempo', 'MomJuvKDE'};
+vars = {'JuvKDE', 'AdultKDE2', 'DadBaseFreq', 'MomJuvKDE'};
 
 for j = 1:4
     xval = cell2mat(vars(j));
@@ -23,7 +23,7 @@ for j = 1:4
     for i = 1:length(subjects)
         bird = D(i,:);
         match = find(strcmp(subjects(i), cmlist));
-        scatter(ax(j), bird.(xval), bird.MPTempo,...
+        scatter(ax(j), bird.(xval), bird.MPBaseFreq,...
             'Marker', 'o',...
             'MarkerFaceColor', cm(match,:),...
             'MarkerEdgeColor', 'none',...
@@ -31,12 +31,12 @@ for j = 1:4
             'SizeData', 80)
     end
     
-    legend(ax(j), subjects,...
-        'AutoUpdate', 'off');
-    legend('boxoff')
+%     legend(ax(j), subjects,...
+%         'AutoUpdate', 'off');
+%     legend('boxoff')
     
     xf = D.(xval);
-    yf = D.MPTempo;
+    yf = D.MPBaseFreq;
     
     if any(isnan(yf))
         r = ~isnan(yf);
@@ -79,7 +79,7 @@ for j = 5:8
     for i = 1:length(subjects)
         bird = D(i,:);
         match = find(strcmp(subjects(i), cmlist));
-        scatter(ax(j), bird.(xval), bird.LPTempo,...
+        scatter(ax(j), bird.(xval), bird.LPBaseFreq,...
             'Marker', 'o',...
             'MarkerFaceColor', cm(match,:),...
             'MarkerEdgeColor', 'none',...
@@ -88,7 +88,7 @@ for j = 5:8
     end
 
     xf = D.(xval);
-    yf = D.LPTempo;
+    yf = D.LPBaseFreq;
     
     if any(isnan(yf))
         r = ~isnan(yf);
@@ -126,7 +126,7 @@ linkaxes(ax([3 7]), 'xy')
 
 % axes etc
 for i = 1:8
-    ylabel(ax(i), 'Preferred stim Tempo (syls/sec)')
+    ylabel(ax(i), 'Preferred stim BaseFreq (syls/sec)')
     
     set(ax(i), 'box', 'off',...
         'TickDir', 'out',...
@@ -139,7 +139,7 @@ for i = 1:8
 end
 
 % save
-fn = fullfile(savedir, 'group_Tempo_corr.pdf');
+fn = fullfile(savedir, 'group_BaseFreq_corr.pdf');
 fprintf('Saving %s ...', fn)
 exportgraphics(f, fn,...
     'ContentType', 'vector')
