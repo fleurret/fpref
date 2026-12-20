@@ -1,10 +1,11 @@
-filedir = 'Y:\public\mikey_public\female_preference\tempo_stimuli';
+function phenotypebouts(filedir)
+
 birdnames = getdirs(filedir);
 D = [];
 gapchange = {-75, -50, -25, 0, 25, 50, 75};
 
 % phenotypebird tempo
-for z = 4:length(birdnames)
+for z = 1:length(birdnames)
 
     % phenotypebird tempo
     bf = fullfile(birdnames(z).folder, birdnames(z).name);
@@ -35,7 +36,7 @@ for z = 4:length(birdnames)
         'variabletypes',["string", "double", "double", "double", "double", "double", "double"],...
         'variablenames', headers);
 
-    for j = 1:length(d)
+    for j = 4:length(d)
         sdir = fullfile(d(j).folder, d(j).name);
         sfiles = dir(fullfile(sdir, '*.not.mat'));
 
@@ -73,41 +74,41 @@ for z = 4:length(birdnames)
             peaks = [peaks, pks];
             nGOF = [nGOF, GOF];
         end
-        % 
+        %
         % idx = isoutlier(nGOF);
         % peaks = peaks(~idx);
         % nGOF = nGOF(~idx);
 
         if ~isempty(peaks)
             h = lscv(peaks);
-            if h > 1.75
-                h = 1.75;
+            if h > 1
+                h = 1;
             end
             [cx, dx] = ksdensity(peaks, 'Bandwidth', h);
-            [~, ms] = findpeaks(cx, dx, 'SortStr', 'descend');
+            [~, ms] = findpeaks(cx, dx, 'SortStr', 'descend', 'MinPeakProminence', max(cx)/5);
             basefreq = min(ms);
             bestfreq = ms(1);
             [q1, q2] = iqr(nGOF);
 
-            % plot
-            f = figure;
-            f.Position = [0, 0, 400, 300];
-
-            ax = gca;
-            plot(dx, cx,...
-                'Color', '#b10ae8',...
-                'LineWidth', 2)
-            set(ax, 'TickDir', 'out',...
-                'XTickLabelRotation', 0,...
-                'TickLength', [0.02,0.02],...
-                'LineWidth', 1.5,...
-                'Box', 'off');
-            set(findobj(ax,'-property','FontName'),...
-                'FontSize', 9,...
-                'FontName','Arial')
-            xlabel('Frequency (Hz)')
-            ylabel('Probability density')
-            title(append(birdnames(z).name, ' ', num2str(c), '% gap change'))
+            % % plot
+            % f = figure;
+            % f.Position = [0, 0, 400, 300];
+            %
+            % ax = gca;
+            % plot(dx, cx,...
+            %     'Color', '#b10ae8',...
+            %     'LineWidth', 2)
+            % set(ax, 'TickDir', 'out',...
+            %     'XTickLabelRotation', 0,...
+            %     'TickLength', [0.02,0.02],...
+            %     'LineWidth', 1.5,...
+            %     'Box', 'off');
+            % set(findobj(ax,'-property','FontName'),...
+            %     'FontSize', 9,...
+            %     'FontName','Arial')
+            % xlabel('Frequency (Hz)')
+            % ylabel('Probability density')
+            % title(append(birdnames(z).name, ' ', num2str(c), '% gap change'))
         else
             bestfreq = NaN;
             q1 = NaN;
@@ -126,35 +127,35 @@ for z = 4:length(birdnames)
     tempdata = sortrows(tempdata, 'GapChange');
     D = [D; tempdata];
 
-    % % plot
-    % f = figure;
-    % f.Position = [0, 0, 500, 300];
-    %
-    % ax = gca;
-    % hold on
-    %
-    % errorbar(tempdata.GapChange, tempdata.TempoMean, tempdata.TempoSEM,...
-    %     'Marker', 'o',...
-    %     'MarkerSize', 8,...
-    %     'MarkerFaceColor', 'k',...
-    %     'Color', 'k',...
-    %     'LineWidth', 1.5,...
-    %     'CapSize', 0)
-    % xticks(tempdata.GapChange)
-    % xlabel('gap change (%)',...
-    %     'FontWeight', 'bold')
-    % ylabel('tempo (syls/sec)',...
-    %     'FontWeight', 'bold')
-    %
-    % set(ax, 'TickDir', 'out',...
-    %     'XTickLabelRotation', 0,...
-    %     'TickLength', [0.02,0.02],...
-    %     'LineWidth', 1.5);
-    % set(findobj(ax,'-property','FontName'),...
-    %     'FontSize', 9,...
-    %     'FontName','Arial')
-    % set(ax,'Layer', 'Top')
-    % title(b{1})
+    % plot
+    f = figure;
+    f.Position = [0, 0, 500, 300];
+
+    ax = gca;
+    hold on
+
+    errorbar(tempdata.GapChange, tempdata.TempoMean, tempdata.TempoSEM,...
+        'Marker', 'o',...
+        'MarkerSize', 8,...
+        'MarkerFaceColor', 'k',...
+        'Color', 'k',...
+        'LineWidth', 1.5,...
+        'CapSize', 0)
+    xticks(tempdata.GapChange)
+    xlabel('gap change (%)',...
+        'FontWeight', 'bold')
+    ylabel('tempo (syls/sec)',...
+        'FontWeight', 'bold')
+
+    set(ax, 'TickDir', 'out',...
+        'XTickLabelRotation', 0,...
+        'TickLength', [0.02,0.02],...
+        'LineWidth', 1.5);
+    set(findobj(ax,'-property','FontName'),...
+        'FontSize', 9,...
+        'FontName','Arial')
+    set(ax,'Layer', 'Top')
+    title(b{1})
 end
 
 sf = fullfile(filedir, 'tempo_stimuli_phenotype.csv');
@@ -162,10 +163,3 @@ fprintf('Saving file ...')
 writetable(D, sf);
 fprintf(' done\n')
 
-function d = getdirs(filedir)
-
-d = dir(filedir);
-d = d(~ismember({d.name},{'.','..'}));
-d = d([d.isdir]);
-
-end
