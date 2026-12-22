@@ -3,7 +3,14 @@ function phenotypebird_wrapper(subjs, datadirs, version, rerunflag)
 for i = 1:length(subjs)
     birdname = subjs{i};
 
-    for j = 1:width(datadirs)
+    if length(datadirs) == 2
+        J = 1;
+    else
+        J = width(datadirs);
+    end
+
+    for j = 1:J
+        
         filedir = fullfile(datadirs{j,2}, birdname);
 
         if isfolder(filedir)

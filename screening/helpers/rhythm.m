@@ -2,8 +2,14 @@ function [dx, cx] = rhythm(subjs, sex, datadirs, rerunflag)
 
 for i = 1:length(subjs)
     birdname = subjs{i};
+    
+    if length(datadirs) == 2
+        J = 1;
+    else
+        J = width(datadirs);
+    end
 
-    for j = 1:width(datadirs)
+    for j = 1:J
         filedir = fullfile(datadirs{j,2}, birdname);
 
         if isfolder(filedir)
@@ -32,63 +38,7 @@ for i = 1:length(subjs)
                         allfiles = dir(fullfile(cd, vocalization));
                         allfiles = allfiles(~ismember({allfiles.name},{'.','..','.DS_Store'}));
 
-                        % rm intro notes
-                        durs = [];
-
-                        for f = 1:length(allfiles)
-                            load(string(allfiles(f).folder) +'/'+ string(allfiles(f).name))
-                            onsets = sort(onsets);
-                            offsets = sort(offsets);
-
-                            switch vocalization
-                                case 'song'
-                                    idx = find((onsets(2:end)-onsets(1:end-1))<=5);
-                                    if length(idx) > 0 % Merge syls that are too small.
-                                        onsets(idx+1) = [];
-                                        offsets(idx) = [];
-                                    end
-
-                                    idx = find((offsets(2:end)-onsets(1:end-1))<= 5); % and no 5ms gaps.
-                                    if length(idx) > 0 % Merge gaps that are too small.
-                                        onsets(idx) = [];
-                                        offsets(idx+1) = [];
-                                    end
-
-                                    onsets = onsets(2:end-1);
-                                    offsets = offsets(2:end-1);
-
-                                    idx = find((onsets(2:end)-offsets(1:end-1)) < 500)+1; % Maxmimum gap between 'bouts'
-                                    idxdiff = (diff(idx));
-                                    f = find(diff([0,idxdiff',0]==1));
-
-                                    if isempty(f)
-                                        goodidx = [];
-                                    else
-                                        % Get contiguous segments of syllables
-                                        startcontigidx = f(1:2:end-1);  % Start indices
-                                        stopcontigidx = f(2:2:end);
-                                        contigdur = f(2:2:end)-startcontigidx; % length of contig sequences
-
-                                        mincontig = 10;
-                                        killidx = find(contigdur < mincontig);
-                                        startcontigidx(killidx) = [];
-                                        stopcontigidx(killidx) = [];
-                                        goodidx = [];
-
-                                        for m = 1:length(startcontigidx)
-                                            goodtrain = idx(startcontigidx(m):stopcontigidx(m))';
-
-                                            % Onset-to-onset intervals within this bout only -- computed per-bout so
-                                            % a long syllable's own duration can never push an interval across a
-                                            % between-bout boundary, and no cross-bout gap is ever included.
-                                            boutdurs = reshape(diff(onsets(goodtrain)),1,[]);
-                                            durs = [durs boutdurs];
-                                        end
-                                    end
-                            end
-                        end
-
-                        [~, ~, U, ~] = isoutlier(durs);
+                           
 
                         ioi = [];
                         peaks = [];
@@ -118,9 +68,6 @@ for i = 1:length(subjs)
                                     end
 
                                 case 'song'                                    
-                                    intro = find(diff(onsets) > U);
-                                    onsets(intro) = [];
-                                    offsets(intro) = [];
 
                                     idx = find((onsets(2:end)-onsets(1:end-1))<=5);
                                     if length(idx) > 0 % Merge syls that are too small.
