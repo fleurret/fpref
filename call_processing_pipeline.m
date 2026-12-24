@@ -3,8 +3,8 @@
 % birdname = 'bu95bu15';
 % subf = 'tempo_test';
 
-birdname = 'rd3pu50';
-subf = 'pref_retest';
+birdname = 'pk54bu44';
+subf = 'tempo_test';
 
 %'or25rd67', 'wh26wh27', 'wh37gr58', 'or87yw46', 'wh99pu92',
 % 'yw51gr72', 'rd76bk40', 'bu95bu15', 'rd68rd95'

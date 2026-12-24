@@ -3,7 +3,7 @@ function phenotypebird_wrapper(subjs, datadirs, version, rerunflag)
 for i = 1:length(subjs)
     birdname = subjs{i};
 
-    if length(datadirs) == 2
+    if numel(datadirs) == 2
         J = 1;
     else
         J = width(datadirs);

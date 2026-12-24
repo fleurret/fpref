@@ -1,14 +1,14 @@
 %% SET VARIABLES
 % subjs = {'rd11bu87', 'bk12wh43', 'rd34rd61', 'or6pu10', 'gr22bu12', 'or7pu70', 'pu7bk39', 'bu85bu97', 'rd14rd74', 'or14pu27', 'pk82rd13'};
-subjs = {'rd34rd61'};
+subjs = {'pk21rd67', 'gr63bk85', 'pk84rd59'};
 
-sex = 'male';
-callfilen = 500;
-songfilen = 250;
-
-% sex = 'female';
+% sex = 'male';
 % callfilen = 500;
-% songfilen = 0;
+% songfilen = 250;
+
+sex = 'female';
+callfilen = 500;
+songfilen = 0;
 
 jdir = 'Y:\public\screening'; % juvenile screening data folder
 jsavedir = 'Y:\public\Juvenile_Call_Phenotyping'; % juvenile screening output folder
@@ -23,7 +23,7 @@ datadirs = {jdir, jsavedir; adir, asavedir};
         
         %% PhenotypeBird
 
-        phenotypebird_wrapper(subjs, datadirs, 'full', 0)
+        phenotypebird_wrapper(subjs, datadirs, 'lite', 0)
        
         %% PhenotypeBird each day
         

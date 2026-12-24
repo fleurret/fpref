@@ -24,7 +24,7 @@ for i = 1:length(subjs)
             data.labels(idx) = [];
             data.onsets(idx) = [];
             data.offsets(idx) = [];
-            data.WhispLabel(idx) = [];
+            % data.WhispLabel(idx) = [];
         end
 
         if isvarname(startseq)
@@ -56,13 +56,25 @@ for i = 1:length(subjs)
                     boutlabels = data.labels(startcontigidx(m):stopcontigidx(m)+1);
 
                     startseqp = min(strfind(boutlabels, startseq));
-                    if startseqp > 1 && ismember(boutlabels(1), intros)
+
+                    if isempty(startseqp)
+                        sidx = (startcontigidx(m):stopcontigidx(m)+1);
+                        % data.autolabels(sidx) = [];
+                        data.labels(sidx) = [];
+                        data.onsets(sidx) = [];
+                        data.offsets(sidx) = [];
+                        % data.WhispLabel(sidx) = [];
+
+                        startcontigidx = startcontigidx-(length(sidx)-1);
+                        stopcontigidx = stopcontigidx-(length(sidx)-1);
+
+                    elseif startseqp > 1 && ismember(boutlabels(1), intros)
                         sidx = startcontigidx(m):(startcontigidx(m)+startseqp)-length(startseq);
                         data.autolabels(sidx) = [];
                         data.labels(sidx) = [];
                         data.onsets(sidx) = [];
                         data.offsets(sidx) = [];
-                        data.WhispLabel(sidx) = [];
+                        % data.WhispLabel(sidx) = [];
 
                         startcontigidx = startcontigidx-length(sidx);
                         stopcontigidx = stopcontigidx-length(sidx);

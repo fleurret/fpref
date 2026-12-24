@@ -20,8 +20,8 @@
 
         %% Delete intro notes
                   
-        birds = {'pu7bk39'};
-        delete_intro(datadirs(2), birds, 'cce', {'a', 'b', 'j', 'c'})
+        birds = {'rd34rd61'};
+        delete_intro(datadirs(2), birds, 'bc', {'a', 'b','j'})
 
         %% PhenotypeBird
         
